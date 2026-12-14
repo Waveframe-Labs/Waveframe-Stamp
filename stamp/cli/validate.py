@@ -136,9 +136,11 @@ def run(
     exit_code = 0 if passed else 1
 
     if fix_proposals:
-        _emit(build_fix_proposals(result))
+        _emit(build_fix_proposals(
+            diagnostics=result.diagnostics, artifact=artifact, schema=schema))
     elif remediation:
-        _emit(build_remediation_summary(result))
+        _emit(build_remediation_summary(
+            diagnostics=result.diagnostics, artifact=artifact, schema=schema))
     elif summary:
         _emit(
             {
@@ -204,9 +206,26 @@ def repo(
     for artifact in artifacts:
         extracted = extract_metadata(artifact.path)
 
+        # Declared but malformed metadata is a failure, not a skip:
+        # a repo with broken front matter must not report green.
+        if extracted.error is not None:
+            artifact_traces.append(
+                ArtifactTrace(
+                    artifact=str(artifact.path),
+                    passed=False,
+                    diagnostic_count=1,
+                )
+            )
+            failed_count += 1
+            continue
+
         # GOVERNANCE GATE:
-        # Only artifacts that explicitly declare metadata are governed
-        if extracted.metadata is None:
+        # Only artifacts that explicitly declare metadata are governed.
+        # Declared-but-null metadata (e.g. "---\nnull\n---" or an empty
+        # front-matter block) parses to None but has a raw block; it is
+        # governed and must fail validation like single-file mode, not
+        # be skipped as if no metadata were declared.
+        if extracted.metadata is None and extracted.raw_block is None:
             continue
 
         result = validate_artifact(

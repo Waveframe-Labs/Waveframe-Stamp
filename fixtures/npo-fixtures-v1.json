@@ -121,7 +121,7 @@
       },
       "expected_proposals": [
         {
-          "id": "10cf2f01310c1081b26d819ec4bb3dd9d41023ade3fec5caf8e8b81e1e25ac46",
+          "id": "ba6095204fcbaab4a84bad183265b366ef119d88fa9201260b7a3deb15011b6c",
           "diagnostic_id": "enum.mismatch",
           "target": {
             "instance_path": "/status",
