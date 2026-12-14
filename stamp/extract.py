@@ -74,7 +74,9 @@ def extract_metadata(path: Path) -> ExtractedMetadata:
 
     # Fallback: HTML comment metadata (raw or docstring-wrapped)
     html_result = _extract_html_comment_metadata(path)
-    if html_result.metadata is not None or html_result.error is not None:
+    # raw_block distinguishes declared-but-null metadata (parses to
+    # None) from no metadata block at all.
+    if html_result.raw_block is not None or html_result.error is not None:
         return html_result
 
     # No metadata found

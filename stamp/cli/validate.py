@@ -220,8 +220,12 @@ def repo(
             continue
 
         # GOVERNANCE GATE:
-        # Only artifacts that explicitly declare metadata are governed
-        if extracted.metadata is None:
+        # Only artifacts that explicitly declare metadata are governed.
+        # Declared-but-null metadata (e.g. "---\nnull\n---" or an empty
+        # front-matter block) parses to None but has a raw block; it is
+        # governed and must fail validation like single-file mode, not
+        # be skipped as if no metadata were declared.
+        if extracted.metadata is None and extracted.raw_block is None:
             continue
 
         result = validate_artifact(
