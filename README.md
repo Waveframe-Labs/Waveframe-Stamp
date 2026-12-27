@@ -45,7 +45,7 @@ anchors: []
   <a href="https://waveframelabs.org">
     <img src="https://img.shields.io/badge/WAVEFRAME%20LABS-Institutional%20Repository-FF6A00?style=flat" />
   </a>
-  <img src="https://img.shields.io/badge/version-0.1.1-blue?style=flat" />
+  <img src="https://img.shields.io/badge/version-0.1.2-blue?style=flat" />
   <a href="https://orcid.org/0009-0006-6043-9295">
     <img src="https://img.shields.io/badge/ORCID-0009--0006--6043--9295-A6CE39?logo=orcid&logoColor=white&style=flat" />
   </a>
@@ -254,7 +254,7 @@ BibTeX
   author       = {Wright, Shawn C.},
   orcid        = {0009-0006-6043-9295},
   year         = {2026},
-  version      = {0.1.1},
+  version      = {0.1.2},
   publisher    = {Waveframe Labs},
   url          = {https://github.com/Waveframe-Labs/Waveframe-Stamp},
   doi          = {10.5281/zenodo.18436622}

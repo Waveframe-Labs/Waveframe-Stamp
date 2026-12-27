@@ -44,6 +44,14 @@ Its purpose is to provide an auditable history of how the Stamp layer reached it
 
 ---  
 
+## [v0.1.2] — Validation Honesty Fixes
+
+- Malformed single-file metadata now fails before schema evaluation.
+- Unquoted YAML dates/timestamps produce diagnostics instead of tracebacks or silent coercion.
+- Schemas with no recognized assertions warn, and fail with `--strict-schema`.
+- Zero-governed-file repository scans warn that the pass establishes nothing.
+- Validation scope and limits documented.
+
 ## [v0.1.1] — Fixture Provenance Normalization & DOI Attribution
 
 ### Added

@@ -53,7 +53,7 @@ from stamp.trace_schema import validate_trace
 # -----------------------------
 
 STAMP_TOOL_NAME = "stamp"
-STAMP_TOOL_VERSION = "0.1.0"
+STAMP_TOOL_VERSION = "0.1.2"
 TRACE_VERSION = "0.0.1"
 
 
