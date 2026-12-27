@@ -266,3 +266,11 @@ BibTeX
 <div align="center">
 <sub>© 2026 Waveframe Labs</sub>
 </div>
+
+## Validation scope and limits
+
+Stamp supports YAML front matter at the start of Markdown files and HTML-comment metadata at the start of a file, including docstring-wrapped HTML comments. Schemas are JSON Schema Draft 2020-12. Repository mode checks only files that declare metadata; files without a metadata block are skipped, while malformed, empty, or declared-null metadata fails. A repository scan that checks zero governed files reports a warning because that pass establishes nothing.
+
+Malformed metadata is reported before schema evaluation, including with a permissive schema. YAML dates and timestamps must be quoted when they are intended as strings; unquoted values parse as non-JSON date/time values and produce a diagnostic rather than a traceback or silent coercion.
+
+If a schema contains no recognized validation assertions, Stamp emits a `schema.no_assertions` warning. Use `--strict-schema` to make that condition fail. This guards against supplying a JSON catalog or other non-schema file by mistake. A Stamp pass establishes only that the extracted metadata satisfies the supplied schema. It does not establish that the document body is correct, reproducible, complete, or conformant to any external standard unless the supplied schema actually encodes those checks.

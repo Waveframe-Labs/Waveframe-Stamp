@@ -82,3 +82,53 @@ def test_npo_schema_is_valid_json_schema():
     from jsonschema import Draft202012Validator
     path = Path(__file__).resolve().parents[1] / "schemas" / "npo-v1.schema.json"
     Draft202012Validator.check_schema(json.loads(path.read_text()))
+
+
+def test_single_malformed_frontmatter_fails_even_permissive_schema(tmp_path):
+    schema = tmp_path / "schema.json"; schema.write_text("{}")
+    f = tmp_path / "bad.md"; f.write_text("---\ntitle: [\n---\nbody\n")
+    r = runner.invoke(app, ["validate", "run", str(f), "--schema", str(schema)])
+    assert r.exit_code == 1, r.output
+    assert json.loads(r.output)[0]["id"] == "metadata.malformed"
+
+
+def test_single_html_comment_malformed_fails(tmp_path):
+    schema = tmp_path / "schema.json"; schema.write_text("{}")
+    f = tmp_path / "bad.py"; f.write_text('"""\n<!--\ntitle: [\n-->\n"""\n')
+    r = runner.invoke(app, ["validate", "run", str(f), "--schema", str(schema)])
+    assert r.exit_code == 1, r.output
+
+
+def test_unquoted_yaml_date_diagnostic_no_traceback(tmp_path):
+    schema, _, _ = _setup(tmp_path)
+    f = tmp_path / "date.md"; f.write_text("---\ntitle: Hello\ncreated: 2026-02-19\n---\nbody\n")
+    r = runner.invoke(app, ["validate", "run", str(f), "--schema", str(schema)])
+    assert r.exit_code == 1, r.output
+    assert "Traceback" not in r.output
+    assert json.loads(r.output)[0]["id"] == "metadata.non_json_value"
+
+
+def test_quoted_yaml_date_passes_string_schema(tmp_path):
+    schema = tmp_path / "schema.json"
+    schema.write_text(json.dumps({"type": "object", "properties": {"created": {"type": "string"}}}))
+    f = tmp_path / "date.md"; f.write_text('---\ncreated: "2026-02-19"\n---\nbody\n')
+    r = runner.invoke(app, ["validate", "run", str(f), "--schema", str(schema)])
+    assert r.exit_code == 0, r.output
+
+
+def test_schema_without_assertions_warns_and_strict_fails(tmp_path):
+    schema = tmp_path / "catalog.json"; schema.write_text(json.dumps({"principles": [{"name": "x"}]}))
+    f = tmp_path / "page.md"; f.write_text("---\nname: x\n---\nbody\n")
+    r = runner.invoke(app, ["validate", "run", str(f), "--schema", str(schema)])
+    assert r.exit_code == 0, r.output
+    assert json.loads(r.output)[0]["severity"] == "warning"
+    r = runner.invoke(app, ["validate", "run", str(f), "--schema", str(schema), "--strict-schema"])
+    assert r.exit_code == 1, r.output
+
+
+def test_repo_zero_governed_files_warns(tmp_path):
+    schema, _, _ = _setup(tmp_path)
+    repo = tmp_path / "repo"; repo.mkdir(); (repo / "plain.md").write_text("plain\n")
+    r = runner.invoke(app, ["validate", "repo", str(repo), "--schema", str(schema)])
+    assert r.exit_code == 0, r.output
+    assert json.loads(r.output)["warnings"]
