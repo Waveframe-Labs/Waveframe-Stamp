@@ -145,12 +145,12 @@ def _extract_details(error: ValidationError) -> Dict[str, Any]:
 
     elif error.validator == "enum":
         details["allowed_values"] = error.validator_value
-        details["value"] = error.instance
+        details["value"] = error.instance if isinstance(error.instance, (str,int,float,bool,type(None))) else str(error.instance)
 
     elif error.validator == "type":
         details["expected_type"] = error.validator_value
         details["actual_type"] = type(error.instance).__name__
-        details["value"] = error.instance
+        details["value"] = error.instance if isinstance(error.instance, (str,int,float,bool,type(None))) else str(error.instance)
 
     return details
 

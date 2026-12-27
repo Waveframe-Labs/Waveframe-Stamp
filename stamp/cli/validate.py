@@ -115,6 +115,7 @@ def run(
     remediation: bool = typer.Option(False, "--remediation"),
     fix_proposals: bool = typer.Option(False, "--fix-proposals"),
     trace_out: Optional[Path] = typer.Option(None, "--trace-out"),
+    strict_schema: bool = typer.Option(False, "--strict-schema"),
 ):
     """
     Validate a single artifact.
@@ -130,6 +131,7 @@ def run(
     result = validate_artifact(
         extracted=extracted,
         resolved_schema=resolved_schema,
+        strict_schema=strict_schema,
     )
 
     passed = _is_passed(result)
@@ -187,6 +189,7 @@ def repo(
     root: Path,
     schema: Path = typer.Option(..., "--schema"),
     trace_out: Optional[Path] = typer.Option(None, "--trace-out"),
+    strict_schema: bool = typer.Option(False, "--strict-schema"),
 ):
     """
     Validate all governed artifacts under a root path.
@@ -231,6 +234,7 @@ def repo(
         result = validate_artifact(
             extracted=extracted,
             resolved_schema=resolved_schema,
+            strict_schema=strict_schema,
         )
 
         passed = _is_passed(result)
@@ -254,6 +258,9 @@ def repo(
             "total_artifacts": len(artifact_traces),
             "passed": passed_count,
             "failed": failed_count,
+            "warnings": [
+                "No governed artifacts were checked; this pass establishes nothing."
+            ] if not artifact_traces else [],
         }
     )
 
